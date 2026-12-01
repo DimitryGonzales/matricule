@@ -1,0 +1,47 @@
+digraph Matricule {
+    graph [rankdir=LR, bgcolor="transparent", pad=0.18, nodesep=0.32, ranksep=0.64,
+           fontname="sans-serif", fontsize=18, labelloc=t, outputorder=edgesfirst];
+    node [shape=ellipse, style=filled, color="#346653", fillcolor="#F4F9F5",
+          fontcolor="#182922", fontname="sans-serif", fontsize=12, margin="0.16,0.09"];
+    edge [dir=none, color="#557466", fontcolor="#20392F", fontname="sans-serif", fontsize=10];
+
+    node [shape=box, style="rounded,filled", fillcolor="#E1EEE5"];
+    aluno [label="«ator»\nAluno"];
+    professor [label="«ator»\nProfessor"];
+    secretaria [label="«ator»\nSecretaria"];
+    cobranca [label="«sistema externo»\nSistema de cobranças"];
+
+    subgraph cluster_matricule {
+        label="Matricule — Sistema de Matrículas";
+        color="#457A65";
+        fillcolor="#FFFFFF";
+        style="rounded,filled";
+        fontcolor="#182922";
+        margin=20;
+        node [shape=ellipse, style=filled, fillcolor="#F4F9F5"];
+
+        autenticar [label="UC01 · Autenticar usuário"];
+        manter_catalogo [label="UC02 · Manter cursos\ne disciplinas"];
+        manter_pessoas [label="UC03 · Manter alunos\ne professores"];
+        curriculo [label="UC04 · Gerar currículo\ne publicar ofertas"];
+        periodo [label="UC05 · Configurar período\nde matrícula"];
+        registrar [label="UC06 · Registrar\ninscrição semestral"];
+        cancelar [label="UC07 · Cancelar\nmatrícula própria"];
+        resultados [label="UC08 · Consultar resultado\ndo fechamento"];
+        inscritos [label="UC09 · Consultar\ninscritos da própria turma"];
+        notificar [label="UC10 · Notificar o\nsistema de cobranças"];
+        consultar_ofertas [label="UC11 · Consultar\nofertas do semestre"];
+
+        { rank=same; consultar_ofertas; registrar; cancelar; resultados; autenticar;
+                     inscritos; manter_catalogo; manter_pessoas; curriculo; periodo; }
+    }
+
+    { rank=same; aluno; professor; secretaria; }
+
+    aluno -> { consultar_ofertas registrar cancelar resultados autenticar };
+    professor -> { autenticar inscritos };
+    secretaria -> { autenticar resultados manter_catalogo manter_pessoas curriculo periodo };
+
+    registrar -> notificar [dir=forward, style=dashed, arrowhead=vee, label="«include»"];
+    notificar -> cobranca;
+}
