@@ -1,0 +1,123 @@
+digraph Matricule {
+    graph [rankdir=TB, pad=0.2, nodesep=0.52, ranksep=0.62, newrank=true, bgcolor="#FFFFFF"];
+    node [shape=plain, fontname="sans-serif", fontsize=11, fontcolor="#182922"];
+    edge [color="#426A58", fontcolor="#254536", fontname="sans-serif", fontsize=9, arrowsize=0.75];
+
+    subgraph cluster_acesso {
+        label="Acesso e pessoas"; style="rounded"; color="#B7CEC1"; fontname="sans-serif";
+        Usuario [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Usuario</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">login: String</TD></TR>
+            <TR><TD ALIGN="LEFT">senhaHash: String</TD></TR>
+            <TR><TD ALIGN="LEFT">perfil: Perfil</TD></TR>
+        </TABLE>>];
+        Aluno [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Aluno</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">usuarioId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">nome: String</TD></TR>
+            <TR><TD ALIGN="LEFT">registroAcademico: String</TD></TR>
+            <TR><TD ALIGN="LEFT">cursoId: String</TD></TR>
+        </TABLE>>];
+        Professor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Professor</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">usuarioId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">nome: String</TD></TR>
+            <TR><TD ALIGN="LEFT">identificador: String</TD></TR>
+        </TABLE>>];
+    }
+
+    subgraph cluster_academico {
+        label="Catálogo e planejamento"; style="rounded"; color="#B7CEC1"; fontname="sans-serif";
+        Curso [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Curso</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">nome: String</TD></TR>
+            <TR><TD ALIGN="LEFT">creditos: int</TD></TR>
+            <TR><TD ALIGN="LEFT">disciplinaIds: List&lt;String&gt;</TD></TR>
+        </TABLE>>];
+        Disciplina [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Disciplina</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">codigo: String</TD></TR>
+            <TR><TD ALIGN="LEFT">nome: String</TD></TR>
+        </TABLE>>];
+        Semestre [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Semestre</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">codigo: String</TD></TR>
+            <TR><TD ALIGN="LEFT">periodoMatricula: PeriodoMatricula</TD></TR>
+            <TR><TD ALIGN="LEFT">consolidadoEm: Instant</TD></TR>
+        </TABLE>>];
+        PeriodoMatricula [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>PeriodoMatricula</B></TD></TR>
+            <TR><TD ALIGN="LEFT">inicio: Instant</TD></TR>
+            <TR><TD ALIGN="LEFT">fim: Instant</TD></TR>
+        </TABLE>>];
+        CurriculoSemestral [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>CurriculoSemestral</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">cursoId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">semestreId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">disciplinaIds: List&lt;String&gt;</TD></TR>
+        </TABLE>>];
+        OfertaDisciplina [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>OfertaDisciplina</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">curriculoId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">disciplinaId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">professorId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">turma: String</TD></TR>
+            <TR><TD ALIGN="LEFT">totalMatriculados: int</TD></TR>
+            <TR><TD ALIGN="LEFT">situacao: SituacaoOferta</TD></TR>
+        </TABLE>>];
+    }
+
+    subgraph cluster_matriculas {
+        label="Inscrições e cobrança"; style="rounded"; color="#B7CEC1"; fontname="sans-serif";
+        InscricaoSemestral [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>InscricaoSemestral</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">alunoId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">semestreId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">matriculas: List&lt;Matricula&gt;</TD></TR>
+        </TABLE>>];
+        Matricula [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>Matricula</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">ofertaId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">categoria: CategoriaMatricula</TD></TR>
+            <TR><TD ALIGN="LEFT">ordemPreferencia: int</TD></TR>
+            <TR><TD ALIGN="LEFT">situacao: SituacaoMatricula</TD></TR>
+        </TABLE>>];
+        NotificacaoCobranca [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
+            <TR><TD BGCOLOR="#E1EEE5"><B>NotificacaoCobranca</B></TD></TR>
+            <TR><TD ALIGN="LEFT">id: String</TD></TR>
+            <TR><TD ALIGN="LEFT">inscricaoId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">alunoId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">semestreId: String</TD></TR>
+            <TR><TD ALIGN="LEFT">ofertaIds: List&lt;String&gt;</TD></TR>
+            <TR><TD ALIGN="LEFT">tentativas: int</TD></TR>
+            <TR><TD ALIGN="LEFT">enviadaEm: Instant</TD></TR>
+        </TABLE>>];
+    }
+
+    Aluno -> Usuario [arrowhead=none, headlabel="1", taillabel="0..1"];
+    Professor -> Usuario [arrowhead=none, headlabel="1", taillabel="0..1"];
+    Aluno -> Curso [arrowhead=none, headlabel="1", taillabel="0..*"];
+    Curso -> Disciplina [arrowhead=none, headlabel="0..*", taillabel="0..*", label="catálogo"];
+    CurriculoSemestral -> Curso [arrowhead=none, headlabel="1", taillabel="0..*"];
+    CurriculoSemestral -> Semestre [arrowhead=none, headlabel="1", taillabel="0..*"];
+    CurriculoSemestral -> Disciplina [arrowhead=none, headlabel="0..*", taillabel="0..*"];
+    Semestre -> PeriodoMatricula [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..1"];
+    OfertaDisciplina -> CurriculoSemestral [arrowhead=none, headlabel="1", taillabel="0..*"];
+    OfertaDisciplina -> Disciplina [arrowhead=none, headlabel="1", taillabel="0..*"];
+    OfertaDisciplina -> Professor [arrowhead=none, headlabel="0..1", taillabel="0..*"];
+    InscricaoSemestral -> Aluno [arrowhead=none, headlabel="1", taillabel="0..*"];
+    InscricaoSemestral -> Semestre [arrowhead=none, headlabel="1", taillabel="0..*"];
+    InscricaoSemestral -> Matricula [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..*"];
+    Matricula -> OfertaDisciplina [arrowhead=none, headlabel="1", taillabel="0..*"];
+    NotificacaoCobranca -> InscricaoSemestral [arrowhead=none, headlabel="1", taillabel="0..*"];
+}

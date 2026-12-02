@@ -1,0 +1,34 @@
+digraph Matricule {
+    graph [rankdir=TB, bgcolor="#FFFFFF", pad=0.2, nodesep=0.55, ranksep=0.62];
+    node [shape=box, style="rounded,filled", fillcolor="#F4F9F5", color="#457A65",
+          fontcolor="#182922", fontname="sans-serif", fontsize=12, margin="0.16,0.10"];
+    edge [color="#426A58", fontcolor="#254536", fontname="sans-serif", fontsize=10, arrowsize=0.76];
+
+    navegador [label="Navegador\nReact + Vite"];
+    atlas [label="MongoDB Atlas\nDados acadêmicos e notificações", shape=cylinder, style=filled];
+    cobranca [label="Sistema de cobranças\nReceptor da notificação"];
+
+    subgraph cluster_backend {
+        label="Back-end Matricule · Spring Boot";
+        style="rounded";
+        color="#457A65";
+        fontname="sans-serif";
+        margin=16;
+
+        web [label="API HTTP\nSessão, autorização e DTOs"];
+        casos [label="Aplicação\nAutenticacao · GestaoAcademica · Inscricoes\nConsultasAcademicas · FechamentoMatriculas"];
+        dominio [label="Domínio\nUsuários, catálogo, ofertas e inscrições"];
+        mongo [label="Persistência\nSpring Data MongoDB"];
+        integracao [label="Integração\nSistemaCobrancas"];
+        { rank=same; mongo; dominio; integracao; }
+
+        web -> casos [label="chama"];
+        casos -> dominio [label="aplica regras"];
+        casos -> mongo [label="persiste e consulta"];
+        casos -> integracao [label="encaminha eventos"];
+    }
+
+    navegador -> web [label="HTTP JSON"];
+    mongo -> atlas [label="Driver MongoDB"];
+    integracao -> cobranca [label="HTTP JSON"];
+}

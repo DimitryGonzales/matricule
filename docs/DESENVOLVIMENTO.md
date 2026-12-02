@@ -7,6 +7,7 @@ Interface, requisitos, modelagem e testes do Sistema de Matrículas. A visão ge
 - [Requisitos e histórias de usuário](#requisitos-e-histórias-de-usuário)
 - [Premissas de negócio e integração](#premissas-de-negócio-e-integração)
 - [Arquitetura](#arquitetura)
+- [Contratos da API e de cobrança](CONTRATOS.md)
 - [Etapas de desenvolvimento](#etapas-de-desenvolvimento)
 - [Cenários de teste](#cenários-de-teste)
 
@@ -121,9 +122,19 @@ As premissas descrevem as regras consideradas na modelagem e as questões de neg
 
 Use o [`.env.example`](../.env.example) como referência para criar o arquivo local `.env`. Defina `MONGODB_URI` com a URI de conexão do Atlas e `MONGODB_DATABASE` com o nome do banco, por padrão `matricule`. A URI contém as credenciais e deve ficar no arquivo local ignorado pelo Git ou nas variáveis do ambiente em que o back-end roda.
 
+O Spring Boot carrega o `.env` da raiz do projeto no formato `CHAVE=valor`, sem aspas. As variáveis do ambiente têm precedência. A partir da raiz, execute `mvn package` com JDK 25 para gerar o JAR. Execute `mvn spring-boot:run` para iniciar o back-end com a configuração local.
+
 ## Arquitetura
 
 O front-end React consome uma API do Spring Boot. O back-end concentra autenticação, cadastros, currículo e ofertas, matrículas, fechamento e integração de cobrança. O MongoDB Atlas guarda o estado acadêmico e os registros de integração. A fronteira com o sistema de cobranças fica em um adaptador, permitindo demonstrar a entrega com um receptor simulado.
+
+![Arquitetura entre navegador, back-end, Atlas e sistema de cobranças](uml/arquitetura.svg)
+
+A API HTTP traduz requisições em chamadas às interfaces de aplicação e expõe DTOs. O [contrato da API e de cobrança](CONTRATOS.md) define as rotas, os dados trocados e os retornos esperados.
+
+### Modelo de classes
+
+![Diagrama de classes do domínio de matrículas](uml/classes.svg)
 
 | Conceito | Responsabilidade |
 | --- | --- |
@@ -135,7 +146,11 @@ O front-end React consome uma API do Spring Boot. O back-end concentra autentica
 | Inscrição Semestral e Matrícula | Agrupamento das escolhas do aluno, categoria de cada escolha e situação de cada inscrição em uma oferta. |
 | Notificação de Cobrança | Referência ao registro que originou a notificação, estado da entrega e controle de reenvio. |
 
-As operações de matrícula e cancelamento devem manter a disponibilidade da oferta consistente com as inscrições registradas. Os modelos de classes e de arquitetura devem refletir a implementação.
+O período fica no documento do semestre e as matrículas ficam no documento da inscrição semestral. Os demais vínculos usam identificadores. Um professor pode ficar em aberto no rascunho de uma oferta. A lotação é derivada do total de matrículas efetivas, e a situação da oferta representa publicação e fechamento.
+
+O desenho de persistência usa unicidade por login, por curso e semestre no currículo, por disciplina e turma no currículo e por aluno e semestre na inscrição. Ao registrar ou cancelar uma matrícula, a inscrição e a ocupação da oferta devem mudar na mesma transação. A reserva de vaga condiciona o incremento ao total abaixo de 60. Um novo registro também grava a notificação pendente na mesma transação. O envio ocorre depois da confirmação da transação com um identificador estável para reenvios. O semestre guarda o instante da consolidação para permitir a consulta do resultado e a repetição segura da operação.
+
+Para atualizar os diagramas, execute `dot -Tsvg docs/uml/classes.dot -o docs/uml/classes.svg` e `dot -Tsvg docs/uml/arquitetura.dot -o docs/uml/arquitetura.svg` a partir da raiz do repositório.
 
 ## Etapas de desenvolvimento
 
