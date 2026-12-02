@@ -18,6 +18,24 @@ Cada oferta comporta até 60 matrículas e precisa de pelo menos três alunos ma
 - **Front-end:** React e Vite.
 - **Banco de dados:** MongoDB Atlas.
 
+## Executar localmente
+
+Use JDK 25, Maven e Node.js 22.12 ou superior. Crie um arquivo `.env` na raiz com base no [exemplo](.env.example) e configure a URI do MongoDB Atlas. Com uma [conta provisionada](docs/DESENVOLVIMENTO.md#autenticação-e-contas), inicie o back-end a partir da raiz do repositório.
+
+```sh
+mvn spring-boot:run
+```
+
+Em outro terminal, inicie o front-end.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Acesse `http://localhost:5173` e entre com sua conta.
+
 ## Documentação
 
 O [guia de desenvolvimento](docs/DESENVOLVIMENTO.md) reúne o protótipo navegável, os casos de uso, as histórias de usuário e a modelagem do projeto.

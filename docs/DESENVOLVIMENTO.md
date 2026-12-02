@@ -7,6 +7,7 @@ Interface, requisitos, modelagem e testes do Sistema de Matrículas. A visão ge
 - [Requisitos e histórias de usuário](#requisitos-e-histórias-de-usuário)
 - [Premissas de negócio e integração](#premissas-de-negócio-e-integração)
 - [Arquitetura](#arquitetura)
+- [Autenticação e contas](#autenticação-e-contas)
 - [Contratos da API e de cobrança](CONTRATOS.md)
 - [Etapas de desenvolvimento](#etapas-de-desenvolvimento)
 - [Cenários de teste](#cenários-de-teste)
@@ -123,6 +124,23 @@ As premissas descrevem as regras consideradas na modelagem e as questões de neg
 Use o [`.env.example`](../.env.example) como referência para criar o arquivo local `.env`. Defina `MONGODB_URI` com a URI de conexão do Atlas e `MONGODB_DATABASE` com o nome do banco, por padrão `matricule`. A URI contém as credenciais e deve ficar no arquivo local ignorado pelo Git ou nas variáveis do ambiente em que o back-end roda.
 
 O Spring Boot carrega o `.env` da raiz do projeto no formato `CHAVE=valor`, sem aspas. As variáveis do ambiente têm precedência. A partir da raiz, execute `mvn package` com JDK 25 para gerar o JAR. Execute `mvn spring-boot:run` para iniciar o back-end com a configuração local.
+
+## Autenticação e contas
+
+As contas ficam na coleção `usuarios` do MongoDB. O login é armazenado em minúsculas e indexado como único. A senha é armazenada como hash PBKDF2 com salt. O perfil da conta determina quais rotas da API o servidor autoriza.
+
+Para criar uma conta, execute o JAR a partir da raiz do repositório em um terminal interativo.
+
+```sh
+mvn package
+java -jar target/matricule-0.1.0-SNAPSHOT.jar --spring.profiles.active=provisionamento --login=marina.alves --perfil=ALUNO
+```
+
+Use `ALUNO`, `PROFESSOR` ou `SECRETARIA` em `--perfil`. O programa pede uma senha de 12 a 256 caracteres sem exibi-la. O provisionamento utiliza o banco indicado pelo `.env` ou pelo ambiente e recusa um login já existente.
+
+O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie é tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento o proxy do Vite encaminha essas chamadas ao back-end em `http://127.0.0.1:8080`. Em uma publicação, o servidor web deve encaminhar `/api` ao Spring Boot e servir o front-end nas outras rotas.
+
+`mvn test` executa os testes de sessão, senha, CSRF e autorização com um repositório simulado. No diretório `frontend`, `npm run build` gera os arquivos estáticos em `dist/`.
 
 ## Arquitetura
 

@@ -21,6 +21,8 @@ O navegador usa a API HTTP do Matricule. O back-end registra as inscrições e e
 
 Os valores de `perfil` são `ALUNO`, `PROFESSOR` ou `SECRETARIA`. A resposta de sessão expõe apenas a identidade de acesso. O navegador consulta um novo token CSRF após criar ou encerrar a sessão.
 
+Enviar credenciais incompletas retorna `400` com `CREDENCIAIS_INCOMPLETAS`. Usuário desconhecido e senha incorreta retornam `401` com `CREDENCIAIS_INVALIDAS`. A ausência de sessão retorna `SESSAO_NECESSARIA`. Requisições com CSRF ausente ou inválido retornam `403` com `CSRF_INVALIDO`, e a ausência de autorização do perfil retorna `403` com `ACESSO_NEGADO`. Se o banco estiver indisponível durante o login, o servidor retorna `503` com `AUTENTICACAO_INDISPONIVEL`.
+
 ## Aluno e professor
 
 | Método e rota | Perfil | Entrada e resposta |
