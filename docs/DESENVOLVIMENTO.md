@@ -119,11 +119,23 @@ As premissas descrevem as regras consideradas na modelagem e as questões de neg
 | Como serão provisionadas as contas? | Usar contas de demonstração para os três perfis e planejar o vínculo de alunos e professores aos respectivos usuários. Validar quem cria a senha inicial e se haverá troca de senha pela interface. |
 | Como integrar com cobranças e ajustar alterações? | Notificar após o registro da inscrição, como pede o enunciado. Confirmar o contrato, quais inscrições geram cobrança e como comunicar cancelamentos e o resultado do fechamento. Usar um receptor simulado para a demonstração se nenhum serviço for fornecido. |
 
+### Regras do protótipo funcional
+
+- Uma inscrição exige pelo menos uma primeira opção vigente. O aluno pode ter até quatro primeiras opções e duas alternativas. As alternativas ficam em espera durante o período de matrícula e não ocupam vagas.
+- No fechamento, o sistema primeiro identifica as ofertas com pelo menos três matrículas efetivas. Depois, por ordem de criação da inscrição e de preferência das alternativas, pode substituir uma primeira opção cancelada por uma alternativa que já atingiu o mínimo e ainda tem vaga.
+- Cada turma tem capacidade própria de 60 matrículas. O aluno pode escolher apenas uma turma de cada disciplina e apenas entre as ofertas do currículo do seu curso.
+- A consolidação automática consulta períodos encerrados. A secretaria pode executá-la pela interface depois do término. Repetir a consolidação devolve o mesmo resultado.
+- A notificação de cobrança registra as ofertas efetivas da inscrição no momento do envio da solicitação. O receptor simulado grava um recebimento por identificador. O contrato de ajustes por cancelamento e por promoção no fechamento depende da política do sistema de cobranças.
+
 ### Configuração local do MongoDB Atlas
 
 Use o [`.env.example`](../.env.example) como referência para criar o arquivo local `.env`. Defina `MONGODB_URI` com a URI de conexão do Atlas e `MONGODB_DATABASE` com o nome do banco, por padrão `matricule`. A URI contém as credenciais e deve ficar no arquivo local ignorado pelo Git ou nas variáveis do ambiente em que o back-end roda.
 
 O Spring Boot carrega o `.env` da raiz do projeto no formato `CHAVE=valor`, sem aspas. As variáveis do ambiente têm precedência. A partir da raiz, execute `mvn package` com JDK 25 para gerar o JAR. Execute `mvn spring-boot:run` para iniciar o back-end com a configuração local.
+
+As operações de matrícula, fechamento e publicação usam transações. Em ambiente local, conecte o back-end a um MongoDB configurado como replica set, com o nome do replica set na URI. O Atlas oferece essa topologia para as conexões usuais do cluster.
+
+Para usar um receptor HTTP de cobrança, defina `COBRANCA_URL` com a URL completa do endpoint. O agendador reenvia notificações pendentes com o mesmo identificador e conteúdo. Sem a variável, o MongoDB registra os recebimentos do simulador.
 
 ## Autenticação e contas
 

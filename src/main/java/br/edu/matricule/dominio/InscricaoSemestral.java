@@ -1,5 +1,6 @@
 package br.edu.matricule.dominio;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -10,6 +11,7 @@ public record InscricaoSemestral(
     @MongoId String id,
     String alunoId,
     String semestreId,
-    List<Matricula> matriculas
+    List<Matricula> matriculas,
+    Instant criadaEm
 ) {
 }

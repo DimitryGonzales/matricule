@@ -83,6 +83,7 @@ digraph Matricule {
             <TR><TD ALIGN="LEFT">alunoId: String</TD></TR>
             <TR><TD ALIGN="LEFT">semestreId: String</TD></TR>
             <TR><TD ALIGN="LEFT">matriculas: List&lt;Matricula&gt;</TD></TR>
+            <TR><TD ALIGN="LEFT">criadaEm: Instant</TD></TR>
         </TABLE>>];
         Matricula [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#457A65">
             <TR><TD BGCOLOR="#E1EEE5"><B>Matricula</B></TD></TR>

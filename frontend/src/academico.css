@@ -1,0 +1,136 @@
+.area-academica {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.seletor-semestre { display: flex; align-items: end; flex-wrap: wrap; gap: 0.6rem; }
+.seletor-semestre .campo { min-width: 11rem; }
+.painel-secretaria { display: grid; gap: 1rem; min-width: 0; }
+
+.quadro-academico {
+  display: grid;
+  gap: 1.125rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.8vw, 1.75rem);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.quadro-academico h2, .quadro-academico h3 { margin: 0; line-height: 1.2; }
+.quadro-academico h2 { font-size: 1.4rem; }
+.quadro-academico h3 { font-size: 1.06rem; }
+
+.abas-academicas, .acoes-academicas, .cabecalho-academico, .resumo-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cabecalho-academico { justify-content: space-between; gap: 0.75rem; }
+.cabecalho-academico h2 + p { margin-top: 0.25rem; }
+
+.abas-academicas button {
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--verde);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.abas-academicas button[aria-pressed="true"] { background: var(--verde); color: #fff; border-color: var(--verde); }
+.abas-academicas button:hover:not([aria-pressed="true"]) { background: #edf2ea; }
+
+.quadro-academico .botao-secundario, .area-academica .botao-secundario { border-color: var(--borda); }
+.quadro-academico .botao-secundario:hover:not(:disabled) { background: #edf2ea; }
+.quadro-academico .botao-secundario:focus-visible { outline-color: #367050; }
+
+.resumo-periodo > p, .vazio-academico { color: var(--texto-secundario); font-size: 0.9rem; }
+.vazio-academico { padding: 1rem 0; }
+.tabela-academica { width: 100%; overflow-x: auto; border: 1px solid var(--borda); border-radius: 10px; }
+.tabela-academica table { width: 100%; border-collapse: collapse; text-align: start; font-size: 0.875rem; }
+
+.tabela-academica th, .tabela-academica td {
+  text-align: start;
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.tabela-academica th { background: #edf2ea; white-space: nowrap; }
+.tabela-academica tbody tr:last-child td { border-bottom: 0; }
+.tabela-academica .botao-secundario { min-height: 38px; }
+.rotulo-celula { display: none; }
+
+.status-academico {
+  display: inline-block;
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
+  background: #edf2ea;
+  color: #294438;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-academico:is([data-situacao="ATIVA"], [data-situacao="CONFIRMADA"], [data-situacao="Aberto"]),
+.sucesso-academico { background: #e1efe4; color: #204a35; }
+.status-academico:is([data-situacao="CANCELADA"], [data-situacao="OFERTA_CANCELADA"], [data-situacao="CANCELADA_PELO_ALUNO"]) {
+  background: #fbe9e5;
+  color: #952d27;
+}
+
+.status-academico[data-situacao="EM_ESPERA"] { background: #fdf0ce; color: #75480d; }
+.sucesso-academico { padding: 0.75rem; border-radius: 8px; font-size: 0.875rem; }
+.formulario-academico, .confirmacao-academica { padding: 1rem; border: 1px solid var(--borda); border-radius: 10px; }
+.formulario-academico > button { justify-self: start; }
+
+.campos-academicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.campo > span { color: #182922; font-size: 0.8125rem; font-weight: 700; }
+.busca-academica { max-width: 28rem; }
+.campo select { min-height: 44px; padding: 0.55rem 0.65rem; border: 1px solid var(--borda); border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+.lista-escolhas { display: grid; gap: 0.5rem; min-width: 0; margin: 0; padding: 0.7rem; border: 1px solid var(--borda); border-radius: 8px; }
+.lista-escolhas legend { font-size: 0.8125rem; font-weight: 700; }
+.lista-escolhas label { display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.875rem; }
+.lista-escolhas input { accent-color: var(--verde); }
+.confirmacao-academica { display: grid; gap: 0.75rem; background: #f8faf6; }
+
+@media (min-width: 1050px) {
+  .painel-secretaria { grid-template-columns: 192px minmax(0, 1fr); align-items: start; }
+  .painel-secretaria > .abas-academicas { display: grid; }
+  .painel-secretaria > .abas-academicas button { text-align: start; }
+}
+
+@media (max-width: 600px) {
+  .tabela-academica table, .tabela-academica tbody { display: block; }
+  .tabela-academica thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela-academica tr { display: grid; gap: 0.55rem; padding: 0.8rem; border-bottom: 1px solid var(--borda); }
+  .tabela-academica tr:last-child { border-bottom: 0; }
+  .tabela-academica td {
+    display: grid;
+    grid-template-columns: minmax(5.25rem, 0.8fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 0.65rem;
+    padding: 0;
+    border: 0;
+  }
+  .rotulo-celula { display: block; color: var(--texto-secundario); font-size: 0.8rem; font-weight: 700; }
+  .valor-celula { overflow-wrap: anywhere; }
+  .status-academico { white-space: normal; }
+}

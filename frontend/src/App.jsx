@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { consultarSessao, encerrarSessao, ErroApi, iniciarSessao } from './sessao.js'
+import PortalAcademico from './PortalAcademico.jsx'
 
 const areas = {
   ALUNO: { caminho: '/aluno', perfil: 'Aluno', titulo: 'Portal do aluno' },
@@ -132,6 +133,7 @@ function AreaAutenticada({ sessao, sair }) {
         <p className="rotulo">{area.perfil}</p>
         <h1>{area.titulo}</h1>
         {erro && <p className="erro" role="alert">{erro}</p>}
+        <PortalAcademico key={sessao.usuarioId} perfil={sessao.perfil} />
       </main>
     </div>
   )
@@ -190,9 +192,11 @@ export default function App() {
         })
     }
     window.addEventListener('focus', verificar)
+    window.addEventListener('matricule:sessao-expirada', verificar)
     return () => {
       controle?.abort()
       window.removeEventListener('focus', verificar)
+      window.removeEventListener('matricule:sessao-expirada', verificar)
     }
   }, [sessao])
 

@@ -12,7 +12,7 @@ public interface Inscricoes {
 
     Optional<InscricaoSemestral> consultarInscricao(String alunoId, String semestreId);
 
-    InscricaoSemestral registrar(
+    Registro registrar(
         String alunoId,
         String semestreId,
         List<String> primeirasOpcoes,
@@ -20,4 +20,7 @@ public interface Inscricoes {
     );
 
     InscricaoSemestral cancelarMatricula(String alunoId, String semestreId, String matriculaId);
+
+    record Registro(InscricaoSemestral inscricao, boolean criada) {
+    }
 }

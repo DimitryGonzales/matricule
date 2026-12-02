@@ -33,16 +33,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {
     "spring.mongodb.uri=mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=1000",
-    "logging.level.org.mongodb.driver=OFF"
+    "logging.level.org.mongodb.driver=OFF",
+    "matricule.rotinas.ativas=false"
 })
 @AutoConfigureMockMvc
 class SessaoControllerTest {
 
     private static final String SENHA = "senha-de-teste-2027";
     private static final Map<Perfil, String> ROTAS = Map.of(
-        Perfil.ALUNO, "/api/aluno/semestres/2027.1/ofertas",
-        Perfil.PROFESSOR, "/api/professor/semestres/2027.1/turmas",
-        Perfil.SECRETARIA, "/api/secretaria/cursos"
+        Perfil.ALUNO, "/api/aluno/rota-inexistente",
+        Perfil.PROFESSOR, "/api/professor/rota-inexistente",
+        Perfil.SECRETARIA, "/api/secretaria/rota-inexistente"
     );
 
     @Autowired

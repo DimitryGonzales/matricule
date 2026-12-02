@@ -35,9 +35,9 @@ Enviar credenciais incompletas retorna `400` com `CREDENCIAIS_INCOMPLETAS`. Usu�
 | `GET /api/professor/semestres/{semestreId}/turmas` | Professor | `200` com as ofertas do semestre atribuídas ao professor. |
 | `GET /api/professor/turmas/{ofertaId}/inscritos` | Professor | `200` com `[{ alunoId, nome, registroAcademico }]` para uma oferta atribuída ao professor. |
 
-Uma oferta retorna `{ id, disciplinaId, codigoDisciplina, nomeDisciplina, professorNome, turma, totalMatriculados, vagasDisponiveis, situacao }`. O catálogo calcula a lotação a partir da capacidade de 60 e da quantidade de matrículas efetivas. O servidor revalida a capacidade ao registrar a matrícula, mesmo quando o catálogo ainda mostra vaga.
+Uma oferta retorna `{ id, disciplinaId, codigoDisciplina, nomeDisciplina, professorId, professorNome, turma, totalMatriculados, vagasDisponiveis, situacao }`. O catálogo calcula a lotação a partir da capacidade de 60 e da quantidade de matrículas efetivas. O servidor revalida a capacidade ao registrar a matrícula, mesmo quando o catálogo ainda mostra vaga.
 
-A inscrição retorna `{ id, semestreId, matriculas }`. Cada matrícula retorna `{ id, ofertaId, categoria, ordemPreferencia, situacao }`. A categoria indica primeira opção ou alternativa. A situação distingue registros efetivos, alternativas em espera, confirmações e cancelamentos. O servidor avalia a janela no intervalo `[inicio, fim)`, bloqueia duplicidades e verifica os limites sobre as escolhas vigentes do semestre. Uma solicitação que falha nessas validações retorna o erro sem registrar parte do lote.
+A inscrição retorna `{ id, semestreId, matriculas }`. Cada matrícula retorna `{ id, ofertaId, categoria, ordemPreferencia, situacao, nomeDisciplina, turma }`. A categoria indica primeira opção ou alternativa. A situação distingue registros efetivos, alternativas em espera, confirmações, cancelamentos e alternativas não contempladas. O servidor avalia a janela no intervalo `[inicio, fim)`, bloqueia duplicidade de disciplina mesmo em turmas diferentes e verifica os limites sobre as escolhas vigentes do semestre. Uma solicitação que falha nessas validações retorna o erro sem registrar parte do lote.
 
 ## Secretaria
 
@@ -46,6 +46,7 @@ A inscrição retorna `{ id, semestreId, matriculas }`. Cada matrícula retorna 
 | `GET /api/secretaria/{recurso}` | `200` com a coleção solicitada. |
 | `POST /api/secretaria/{recurso}` | Campos do cadastro. Retorna o registro criado com `201`. |
 | `PUT /api/secretaria/{recurso}/{id}` | Campos editáveis do cadastro. Retorna o registro atualizado com `200`. |
+| `GET /api/secretaria/contas?perfil={perfil}` | `200` com identidades `{ id, login }` de aluno ou professor, para vincular ao cadastro. |
 | `PUT /api/secretaria/semestres/{semestreId}/periodo` | `{ inicio, fim }`. Retorna o semestre com o período configurado. |
 | `GET /api/secretaria/semestres/{semestreId}/curriculos?cursoId={cursoId}` | `200` com currículo e ofertas do curso no semestre, ou `404` quando o currículo ainda não existe. |
 | `PUT /api/secretaria/semestres/{semestreId}/curriculos/{cursoId}` | `{ disciplinaIds }`. Retorna o currículo com `201` ao criar ou `200` ao atualizar. |
@@ -53,12 +54,13 @@ A inscrição retorna `{ id, semestreId, matriculas }`. Cada matrícula retorna 
 | `PUT /api/secretaria/curriculos/{curriculoId}/ofertas/{ofertaId}` | Campos editáveis da oferta, incluindo o vínculo ao professor. Retorna a oferta com `200`. |
 | `POST /api/secretaria/curriculos/{curriculoId}/publicacao` | Publica as ofertas do currículo. Retorna as ofertas com `200`. |
 | `GET /api/secretaria/semestres/{semestreId}/resultado` | `200` com o resultado por oferta ou `409` enquanto a consolidação estiver pendente. |
+| `POST /api/secretaria/semestres/{semestreId}/fechamento` | `200` com o resultado, inclusive se o semestre já foi consolidado. Retorna `409` se o período de matrícula ainda não terminou. |
 
-Os recursos de cadastro são `cursos` (`nome`, `creditos`, `disciplinaIds`), `disciplinas` (`codigo`, `nome`), `alunos` (`nome`, `registroAcademico`, `cursoId`, `usuarioId`), `professores` (`nome`, `identificador`, `usuarioId`) e `semestres` (`codigo`). O resultado usa o total efetivo para marcar a oferta como ativa ou cancelada. A consolidação é uma operação interna, representada por `FechamentoMatriculas.consolidar`.
+Os recursos de cadastro são `cursos` (`nome`, `creditos`, `disciplinaIds`), `disciplinas` (`codigo`, `nome`), `alunos` (`nome`, `registroAcademico`, `cursoId`, `usuarioId`), `professores` (`nome`, `identificador`, `usuarioId`) e `semestres` (`codigo`). O resultado usa o total efetivo para marcar a oferta como ativa ou cancelada. O agendador e a rota manual chamam a mesma consolidação. As ofertas canceladas preservam no resultado a contagem usada na decisão.
 
 ## Notificação de cobrança
 
-O adaptador `SistemaCobrancas.notificar` envia a notificação para o receptor configurado. Para o receptor de demonstração, use `POST /notificacoes/matriculas` com os campos abaixo.
+Com `COBRANCA_URL` configurada, o adaptador `SistemaCobrancas.notificar` faz um `POST` para essa URL com os campos abaixo. Sem URL, o receptor simulado grava a notificação na coleção `cobrancas_recebidas`.
 
 ```json
 {
