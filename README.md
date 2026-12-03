@@ -1,45 +1,113 @@
 # Matricule — Sistema de Matrículas
 
-O Matricule é um sistema de matrículas universitárias desenvolvido no Laboratório 03 de Desenvolvimento e Integração de Aplicações Web (DIAW). Ele reúne a oferta de disciplinas, as inscrições dos alunos e a consulta de turmas em um portal com acesso por perfil.
+Portal de matrículas universitárias que reúne o planejamento das ofertas, as inscrições dos alunos e a consulta de turmas em uma única aplicação com acesso por perfil.
 
-## Funcionalidades
+## Índice
 
-| Perfil | O que pode fazer |
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades principais](#funcionalidades-principais)
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Instalação e execução](#instalação-e-execução)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Demonstração e testes](#demonstração-e-testes)
+- [Documentação](#documentação)
+- [Licença](#licença)
+
+## Sobre o projeto
+
+O Matricule organiza o ciclo de matrículas de um semestre, da publicação das ofertas ao fechamento das turmas. A secretaria administra o catálogo e o calendário, os alunos acompanham as próprias inscrições e os professores consultam os inscritos nas turmas atribuídas a eles.
+
+## Funcionalidades principais
+
+| Perfil | Funcionalidades |
 | --- | --- |
-| Aluno | Consultar disciplinas ofertadas e vagas, registrar primeiras opções e alternativas, cancelar matrículas dentro do prazo e acompanhar o resultado do semestre. |
-| Professor | Consultar suas turmas e a lista de alunos matriculados em cada uma. |
-| Secretaria | Gerenciar cursos, disciplinas, alunos e professores, organizar o currículo semestral, definir o período de matrícula e consultar o fechamento das ofertas. |
+| Aluno | Consultar as ofertas do próprio curso e a disponibilidade de vagas, registrar primeiras opções e alternativas, cancelar matrículas no prazo e acompanhar o resultado. |
+| Professor | Consultar suas turmas por semestre e a lista de alunos matriculados em cada uma. |
+| Secretaria | Gerenciar cursos, disciplinas, alunos, professores e semestres, organizar currículos, publicar ofertas, definir a janela de matrícula e acompanhar o fechamento. |
 
-Cada oferta comporta até 60 matrículas e precisa de pelo menos três alunos matriculados no fechamento para ficar ativa. O registro da inscrição semestral aciona a notificação ao sistema de cobranças.
+Cada oferta comporta até 60 matrículas e precisa de pelo menos três alunos matriculados no fechamento para ficar ativa. O registro da inscrição semestral enfileira uma notificação para o sistema de cobranças.
 
 ## Tecnologias
 
-- **Back-end:** Java 25, Spring Boot 4.0.x e Maven.
-- **Front-end:** React e Vite.
-- **Banco de dados:** MongoDB Atlas.
+| Componente | Tecnologia |
+| --- | --- |
+| Front-end | React e Vite |
+| Back-end | Java 25, Spring Boot 4.0.x, Spring Security e Maven |
+| Persistência | MongoDB Atlas ou MongoDB local em replica set |
+| Testes | JUnit e Spring MockMvc |
 
-## Executar localmente
+## Arquitetura
 
-Use JDK 25, Maven e Node.js 22.12 ou superior. Crie um arquivo `.env` na raiz com base no [exemplo](.env.example) e configure a URI do MongoDB Atlas. Com uma [conta provisionada](docs/DESENVOLVIMENTO.md#autenticação-e-contas), inicie o back-end a partir da raiz do repositório.
+O navegador consome a API HTTP do Spring Boot. O back-end aplica as permissões por perfil, executa as regras de matrícula e persiste os dados no MongoDB. A inscrição, a ocupação das vagas e a notificação pendente são gravadas na mesma transação. A entrega da notificação ocorre de forma assíncrona.
+
+![Arquitetura entre navegador, back-end, MongoDB e sistema de cobranças](docs/uml/arquitetura.svg)
+
+## Instalação e execução
+
+### Pré-requisitos
+
+- JDK 25 e Maven.
+- Node.js 20.19 ou superior na série 20, ou Node.js 22.12 ou superior, com npm.
+- Acesso a um cluster MongoDB Atlas ou a um replica set local.
+
+### Variáveis de ambiente
+
+Na raiz do repositório, use o [`.env.example`](.env.example) como referência para criar o arquivo local `.env`. Preencha os valores no formato `CHAVE=valor`, sem aspas.
+
+| Variável | Finalidade |
+| --- | --- |
+| `MONGODB_URI` | URI de conexão do MongoDB. Para um replica set local, inclua o nome do conjunto na URI. |
+| `MONGODB_DATABASE` | Nome do banco de dados. O padrão é `matricule`. |
+| `SESSION_COOKIE_SECURE` | Use `true` em HTTPS. O padrão é `false` para execução local por HTTP. |
+| `COBRANCA_URL` | URL completa do receptor HTTP. Quando vazia, os recebimentos são registrados no simulador local. |
+
+### Iniciar a aplicação
+
+Em um terminal, a partir da raiz, crie uma [conta de acesso](docs/DESENVOLVIMENTO.md#autenticação-e-contas) e inicie a API.
 
 ```sh
+mvn package
+java -jar target/matricule-0.1.0-SNAPSHOT.jar --spring.profiles.active=provisionamento --login=secretaria --perfil=SECRETARIA
 mvn spring-boot:run
 ```
 
-Em outro terminal, inicie o front-end.
+Em outro terminal, instale as dependências e inicie a interface.
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+npm --prefix frontend ci
+npm --prefix frontend run dev
 ```
 
-Acesse `http://localhost:5173` e entre com sua conta.
+Acesse [o portal local](http://localhost:5173) e entre com a conta provisionada. Por padrão, o Vite encaminha as chamadas de `/api` ao back-end na porta 8080.
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
+| --- | --- |
+| [`frontend/`](frontend/) | Interface e configuração do Vite. |
+| [`src/main/`](src/main/) | Aplicação Spring Boot, domínio, persistência e integração. |
+| [`src/test/`](src/test/) | Testes da API e dos fluxos de matrícula. |
+| [`docs/`](docs/) | Requisitos, contratos, diagramas e roteiro de demonstração. |
+
+## Demonstração e testes
+
+O [roteiro de demonstração](docs/APRESENTACAO.md) descreve a preparação dos dados fictícios, a passagem pelos três perfis e os resultados esperados.
+
+```sh
+mvn test
+npm --prefix frontend run build
+```
+
+A [suíte de aceite](docs/APRESENTACAO.md#verificação-de-aceite) usa um replica set separado e roda quando a variável `MATRICULE_TEST_MONGO_URI` está definida.
 
 ## Documentação
 
-O [guia de desenvolvimento](docs/DESENVOLVIMENTO.md) reúne o protótipo navegável, os casos de uso, as histórias de usuário e a modelagem do projeto.
+- [Casos de uso](docs/DESENVOLVIMENTO.md#modelo-de-análise)
+- [Histórias de usuário e critérios de aceite](docs/DESENVOLVIMENTO.md#requisitos-e-histórias-de-usuário)
+- [Modelo de classes](docs/DESENVOLVIMENTO.md#modelo-de-classes)
+- [Contratos da API e de cobrança](docs/CONTRATOS.md)
 
 ## Licença
 
-Consulte a [licença do repositório](LICENSE).
+Distribuído sob a [GNU General Public License, versão 3](LICENSE).

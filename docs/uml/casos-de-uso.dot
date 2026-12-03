@@ -31,16 +31,17 @@ digraph Matricule {
         inscritos [label="UC09 · Consultar\ninscritos da própria turma"];
         notificar [label="UC10 · Notificar o\nsistema de cobranças"];
         consultar_ofertas [label="UC11 · Consultar\nofertas do semestre"];
+        fechar [label="UC12 · Processar\nfechamento"];
 
         { rank=same; consultar_ofertas; registrar; cancelar; resultados; autenticar;
-                     inscritos; manter_catalogo; manter_pessoas; curriculo; periodo; }
+                     inscritos; manter_catalogo; manter_pessoas; curriculo; periodo; fechar; }
     }
 
     { rank=same; aluno; professor; secretaria; }
 
     aluno -> { consultar_ofertas registrar cancelar resultados autenticar };
     professor -> { autenticar inscritos };
-    secretaria -> { autenticar resultados manter_catalogo manter_pessoas curriculo periodo };
+    secretaria -> { autenticar resultados manter_catalogo manter_pessoas curriculo periodo fechar };
 
     registrar -> notificar [dir=forward, style=dashed, arrowhead=vee, label="«include»"];
     notificar -> cobranca;

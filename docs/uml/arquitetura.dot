@@ -5,7 +5,7 @@ digraph Matricule {
     edge [color="#426A58", fontcolor="#254536", fontname="sans-serif", fontsize=10, arrowsize=0.76];
 
     navegador [label="Navegador\nReact + Vite"];
-    atlas [label="MongoDB Atlas\nDados acadêmicos e notificações", shape=cylinder, style=filled];
+    atlas [label="MongoDB Atlas ou replica set local\nDados acadêmicos, notificações e recebimentos simulados", shape=cylinder, style=filled];
     cobranca [label="Sistema de cobranças\nReceptor da notificação"];
 
     subgraph cluster_backend {
@@ -16,19 +16,26 @@ digraph Matricule {
         margin=16;
 
         web [label="API HTTP\nSessão, autorização e DTOs"];
+        rotinas [label="RotinasAcademicas\nConsolidação e entrega agendadas"];
         casos [label="Aplicação\nAutenticacao · GestaoAcademica · Inscricoes\nConsultasAcademicas · FechamentoMatriculas"];
         dominio [label="Domínio\nUsuários, catálogo, ofertas e inscrições"];
         mongo [label="Persistência\nSpring Data MongoDB"];
-        integracao [label="Integração\nSistemaCobrancas"];
+        entregas [label="EntregasCobranca\nReserva, envio e reenvio"];
+        integracao [label="CobrancasIntegradas\nHTTP ou receptor simulado"];
+        { rank=same; web; rotinas; }
         { rank=same; mongo; dominio; integracao; }
 
         web -> casos [label="chama"];
+        rotinas -> casos [label="consolida"];
+        rotinas -> entregas [label="processa entregas"];
         casos -> dominio [label="aplica regras"];
         casos -> mongo [label="persiste e consulta"];
-        casos -> integracao [label="encaminha eventos"];
+        entregas -> mongo [label="busca e atualiza notificações"];
+        entregas -> integracao [label="entrega"];
+        integracao -> mongo [label="grava recebimento\nsimulado sem URL", constraint=false];
     }
 
     navegador -> web [label="HTTP JSON"];
     mongo -> atlas [label="Driver MongoDB"];
-    integracao -> cobranca [label="HTTP JSON"];
+    integracao -> cobranca [label="HTTP JSON com URL configurada"];
 }

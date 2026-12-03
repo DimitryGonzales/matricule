@@ -121,4 +121,5 @@ digraph Matricule {
     InscricaoSemestral -> Matricula [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..*"];
     Matricula -> OfertaDisciplina [arrowhead=none, headlabel="1", taillabel="0..*"];
     NotificacaoCobranca -> InscricaoSemestral [arrowhead=none, headlabel="1", taillabel="0..*"];
+    NotificacaoCobranca -> OfertaDisciplina [arrowhead=none, headlabel="0..*", taillabel="0..*", label="ofertas notificadas", constraint=false];
 }

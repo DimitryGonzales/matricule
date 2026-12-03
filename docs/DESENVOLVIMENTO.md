@@ -11,6 +11,7 @@ Interface, requisitos, modelagem e testes do Sistema de Matrículas. A visão ge
 - [Contratos da API e de cobrança](CONTRATOS.md)
 - [Etapas de desenvolvimento](#etapas-de-desenvolvimento)
 - [Cenários de teste](#cenários-de-teste)
+- [Roteiro da apresentação e matriz de aceite](APRESENTACAO.md)
 
 ## Interface
 
@@ -61,7 +62,7 @@ Cada ação principal deve abrir a tela correspondente ou exibir o resultado da 
 
 O retângulo delimita o sistema Matricule. As associações indicam os casos de uso de cada ator. A relação «include» indica que o registro da inscrição semestral aciona a notificação ao sistema de cobranças. A autenticação é precondição das operações dos perfis internos.
 
-O fechamento considera as matrículas efetivas no fim da janela. Alunos consultam o resultado das próprias inscrições. A secretaria consulta o resultado consolidado por oferta. O enunciado exige a consolidação no fim do período, e o mecanismo que a dispara segue como decisão de projeto.
+O fechamento considera as matrículas efetivas no fim da janela. Alunos consultam o resultado das próprias inscrições. A secretaria consulta o resultado consolidado por oferta e pode solicitar o mesmo processamento executado pela rotina agendada.
 
 | Caso de uso | Ator | Requisitos |
 | --- | --- | --- |
@@ -76,6 +77,7 @@ O fechamento considera as matrículas efetivas no fim da janela. Alunos consulta
 | UC09 · Consultar inscritos da própria turma | Professor | RF10 |
 | UC10 · Notificar o sistema de cobranças | Sistema de cobranças, como receptor | RF11 |
 | UC11 · Consultar ofertas do semestre | Aluno | RF12 |
+| UC12 · Processar fechamento | Secretaria, ao acionar a consolidação manual | RF09 |
 
 O [fonte do diagrama](uml/casos-de-uso.dot) é versionável. Para atualizar a imagem, execute `dot -Tsvg docs/uml/casos-de-uso.dot -o docs/uml/casos-de-uso.svg` com Graphviz.
 
@@ -106,25 +108,11 @@ O [fonte do diagrama](uml/casos-de-uso.dot) é versionável. Para atualizar a im
 
 ## Premissas de negócio e integração
 
-As premissas descrevem as regras consideradas na modelagem e as questões de negócio que o enunciado deixa abertas.
-
-| Questão | Premissa |
-| --- | --- |
-| As quatro primeiras opções são um teto ou uma quantidade obrigatória para enviar? | Prototipar como teto de quatro, com até duas alternativas opcionais. Confirmar a condição mínima de envio. |
-| O que acontece com as alternativas? | Apresentá-las como escolhas ordenadas em espera. Confirmar quando podem virar matrícula, qual a ordem de prioridade entre alunos e se substituem primeiras opções recusadas ou canceladas. Contar para o mínimo e o máximo apenas quando efetivadas. A ordem desse processamento precisa ser definida antes de implementar o fechamento. |
-| Qual é a unidade de contagem? | Aplicar o mínimo de três e o máximo de 60 por oferta da disciplina no semestre. Confirmar se uma disciplina pode ter múltiplas turmas no mesmo semestre e como elas se relacionam ao currículo. |
-| Uma vaga liberada por cancelamento reabre a oferta? | Reabrir a oferta enquanto a janela estiver vigente e houver capacidade. Fechar novas inscrições a partir do horário de término. |
-| O aluno pode enviar a mesma disciplina nas duas categorias? | Bloquear duplicidades no mesmo semestre. Confirmar se pré-requisitos, choques de horário ou escolha de disciplinas de outros cursos entram no escopo. |
-| Como o semestre é consolidado? | Consolidar ao fim da janela, com execução repetível sem duplicar efeitos. Confirmar se a secretaria também precisa iniciar ou repetir a operação pela interface. |
-| Como serão provisionadas as contas? | Usar contas de demonstração para os três perfis e planejar o vínculo de alunos e professores aos respectivos usuários. Validar quem cria a senha inicial e se haverá troca de senha pela interface. |
-| Como integrar com cobranças e ajustar alterações? | Notificar após o registro da inscrição, como pede o enunciado. Confirmar o contrato, quais inscrições geram cobrança e como comunicar cancelamentos e o resultado do fechamento. Usar um receptor simulado para a demonstração se nenhum serviço for fornecido. |
-
-### Regras do protótipo funcional
-
 - Uma inscrição exige pelo menos uma primeira opção vigente. O aluno pode ter até quatro primeiras opções e duas alternativas. As alternativas ficam em espera durante o período de matrícula e não ocupam vagas.
 - No fechamento, o sistema primeiro identifica as ofertas com pelo menos três matrículas efetivas. Depois, por ordem de criação da inscrição e de preferência das alternativas, pode substituir uma primeira opção cancelada por uma alternativa que já atingiu o mínimo e ainda tem vaga.
-- Cada turma tem capacidade própria de 60 matrículas. O aluno pode escolher apenas uma turma de cada disciplina e apenas entre as ofertas do currículo do seu curso.
+- Cada turma tem capacidade própria de 60 matrículas. O aluno pode escolher apenas uma turma de cada disciplina e apenas entre as ofertas do currículo do seu curso. O cancelamento de uma matrícula efetiva libera uma vaga durante a janela.
 - A consolidação automática consulta períodos encerrados. A secretaria pode executá-la pela interface depois do término. Repetir a consolidação devolve o mesmo resultado.
+- As contas são criadas por um operador em terminal. A secretaria vincula as contas de aluno e professor aos cadastros acadêmicos.
 - A notificação de cobrança registra as ofertas efetivas da inscrição no momento do envio da solicitação. O receptor simulado grava um recebimento por identificador. O contrato de ajustes por cancelamento e por promoção no fechamento depende da política do sistema de cobranças.
 
 ### Configuração local do MongoDB Atlas
@@ -150,7 +138,7 @@ java -jar target/matricule-0.1.0-SNAPSHOT.jar --spring.profiles.active=provision
 
 Use `ALUNO`, `PROFESSOR` ou `SECRETARIA` em `--perfil`. O programa pede uma senha de 12 a 256 caracteres sem exibi-la. O provisionamento utiliza o banco indicado pelo `.env` ou pelo ambiente e recusa um login já existente.
 
-O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie é tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento o proxy do Vite encaminha essas chamadas ao back-end em `http://127.0.0.1:8080`. Em uma publicação, o servidor web deve encaminhar `/api` ao Spring Boot e servir o front-end nas outras rotas.
+O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento o proxy do Vite encaminha essas chamadas ao back-end em `http://127.0.0.1:8080`. Em uma publicação, o servidor web deve encaminhar `/api` ao Spring Boot e servir o front-end nas outras rotas.
 
 `mvn test` executa os testes de sessão, senha, CSRF e autorização com um repositório simulado. No diretório `frontend`, `npm run build` gera os arquivos estáticos em `dist/`.
 
@@ -189,11 +177,11 @@ A tabela descreve a sequência e as entregas do projeto.
 | Etapa | Entrega e condição de conclusão |
 | --- | --- |
 | **1. Formulação da interface** | Mapa de navegação, wireframes, componentes e protótipo clicável no Figma para os três perfis. Revisar os fluxos com o grupo e registrar o link neste guia. |
-| **2. Modelo de análise** | Elaborar o diagrama de casos de uso com aluno, professor, secretaria e sistema de cobranças. Consolidar as histórias e os critérios de aceite neste guia. A equipe envia a URL do repositório pelo Canvas. |
+| **2. Modelo de análise** | Elaborar o diagrama de casos de uso com aluno, professor, secretaria e sistema de cobranças. Consolidar as histórias e os critérios de aceite neste guia. |
 | **3. Projeto estrutural** | Elaborar os diagramas de classes e de arquitetura, definir contratos entre front-end, back-end e cobrança, e criar o projeto Maven com Spring Boot, classes, atributos e stubs dos métodos modelados. |
 | **4. Autenticação** | Implementar login e saída, validação de senha, sessão e autorização dos três perfis. Verificar navegação por perfil e bloqueio de acesso indevido pela API. |
 | **5. Protótipo funcional** | Implementar React + Vite e persistência no Atlas. Entregar em sequência os cadastros e a oferta semestral, o fluxo de matrícula e cancelamento, a consulta do professor, o fechamento e a notificação de cobrança. Cada incremento deve funcionar pela interface e pela API. |
-| **6. Revisão e entrega** | Incorporar o retorno da aula aos diagramas, executar os cenários de aceite, atualizar o README e o GitHub e preparar a apresentação com a comparação entre modelos iniciais, alterações e software final. |
+| **6. Revisão e entrega** | Revisar os diagramas conforme a implementação, executar os cenários de aceite, atualizar o README e o GitHub e preparar a apresentação com a comparação entre modelos iniciais, alterações e software final. |
 
 ## Cenários de teste
 
@@ -201,9 +189,6 @@ A tabela descreve a sequência e as entregas do projeto.
 - **Cadastro e oferta:** curso com disciplinas associadas, cadastro e atualização de aluno e professor, geração do currículo de um semestre, atribuição de professor e separação das ofertas por semestre.
 - **Matrícula e cancelamento:** quarta e quinta primeiras opções, segunda e terceira alternativas, duplicidade, envio e cancelamento dentro e fora da janela, tentativa de cancelar inscrição de outro aluno e comportamento de alternativas conforme a política aprovada.
 - **Capacidade e fechamento:** testar 59, 60 e 61 tentativas de ocupação, duas solicitações pela última vaga, cancelamento com vaga liberada e ofertas com dois e três inscritos ao fim da janela. Reexecutar a consolidação e verificar que os efeitos não se repetem.
-- **Cobrança:** comprovar o recebimento após a inscrição, simular indisponibilidade temporária do receptor, verificar reenvio sem duplicação e demonstrar os ajustes previstos no contrato.
+- **Cobrança:** comprovar o recebimento após a inscrição, simular indisponibilidade temporária do receptor e verificar o reenvio sem duplicação.
 
-## Referências
-
-- Laboratório 03 de DIAW — Sistema de Matrículas, enunciado fornecido pelo professor João Paulo Carneiro Aramuni.
-- [Template de README da disciplina](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md).
+O [roteiro de apresentação](APRESENTACAO.md) informa como executar a suíte de aceite com um replica set e relaciona os cenários aos requisitos.
