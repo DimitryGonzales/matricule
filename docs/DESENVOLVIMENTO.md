@@ -140,7 +140,7 @@ java -jar target/matricule-0.1.0-SNAPSHOT.jar --spring.profiles.active=provision
 
 Use `ALUNO`, `PROFESSOR` ou `SECRETARIA` em `--perfil`. O programa pede uma senha de 12 a 256 caracteres sem exibi-la. O provisionamento utiliza o banco indicado pelo `.env` ou pelo ambiente e recusa um login já existente.
 
-O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento, `npm run dev` direciona o proxy do Vite à porta usada pelo back-end. A porta padrão é 8080, com alternativa automática caso esteja ocupada. Em uma publicação, o servidor web deve encaminhar `/api` ao Spring Boot e servir o front-end nas outras rotas.
+O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento, `npm run dev` direciona o proxy do Vite à porta usada pelo back-end. A porta padrão é 8080, com alternativa automática caso esteja ocupada. Na [publicação Docker](../README.md#deploy-no-render), o Spring Boot serve a API e os arquivos do front-end no mesmo domínio.
 
 `mvn test` executa os testes de sessão, senha, CSRF e autorização com um repositório simulado. Na raiz, `npm run build` gera os arquivos estáticos em `frontend/dist/`.
 

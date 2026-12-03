@@ -1,0 +1,13 @@
+.git
+.agents
+.aws
+.codex
+.env
+.env.*
+**/.env
+**/.env.*
+node_modules
+**/node_modules
+target
+**/target
+frontend/dist

@@ -62,6 +62,8 @@ class SegurancaWeb {
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(rotas -> rotas
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/", "/index.html", "/login", "/cadastro", "/aluno", "/professor", "/secretaria",
+                    "/assets/**", "/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/sessao").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/cadastro").permitAll()

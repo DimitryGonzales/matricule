@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -165,6 +166,17 @@ class SessaoControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.codigo").value("DADOS_INVALIDOS"));
         verifyNoInteractions(usuarios);
+    }
+
+    @Test
+    void portalESaudePublicosMantemApiProtegida() throws Exception {
+        for (var rota : new String[] {"/", "/login", "/cadastro", "/aluno", "/professor", "/secretaria"}) {
+            mvc.perform(get(rota))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/index.html"));
+        }
+        mvc.perform(get("/health")).andExpect(status().isOk());
+        mvc.perform(get("/api/secretaria/cursos")).andExpect(status().isUnauthorized());
     }
 
     private Csrf prepararCsrf() throws Exception {

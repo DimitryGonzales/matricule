@@ -9,6 +9,7 @@ Portal de matrículas universitárias que reúne o planejamento das ofertas, as 
 - [Tecnologias](#tecnologias)
 - [Arquitetura](#arquitetura)
 - [Instalação e execução](#instalação-e-execução)
+- [Deploy no Render](#deploy-no-render)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Demonstração e testes](#demonstração-e-testes)
 - [Documentação](#documentação)
@@ -74,6 +75,14 @@ npm run dev
 `npm run setup` instala as dependências do front-end e prepara o back-end com Maven. `npm run dev` executa `spring-boot:run` na raiz e inicia o Vite no diretório `frontend`. Se a porta 8080 estiver ocupada, a API usa outra porta local e o Vite encaminha as solicitações para ela. Para escolher uma porta específica, forneça `SERVER_PORT` ao executar `npm run dev`. Encerre os dois serviços com Ctrl+C.
 
 Acesse [o portal local](http://localhost:5173), selecione **Criar uma conta** e escolha **Aluno**, **Professor** ou **Secretaria**. A secretaria também pode criar contas na aba **Contas** e [vinculá-las aos cadastros](docs/DESENVOLVIMENTO.md#autenticação-e-contas).
+
+## Deploy no Render
+
+1. No Render, escolha **New → Blueprint** e selecione o repositório. O [`render.yaml`](render.yaml) cria um serviço web Docker com deploy automático a cada commit enviado à branch vinculada.
+2. Informe `MONGODB_URI` no painel do Render. A configuração usa o banco `matricule` por padrão. Se o MongoDB Atlas restringir conexões, autorize os [endereços de saída do serviço](https://render.com/docs/outbound-ip-addresses) na lista de acesso do cluster.
+3. Abra a URL HTTPS do serviço. O Spring Boot serve o portal e a API no mesmo domínio. O Render verifica o serviço por `/health`.
+
+A imagem habilita o cookie de sessão seguro por padrão. `COBRANCA_URL` é opcional e pode ser configurada no ambiente do serviço. O cadastro público continua permitindo escolher qualquer perfil, inclusive Secretaria. No plano gratuito, as tarefas agendadas ficam suspensas enquanto o serviço estiver inativo.
 
 ## Estrutura do repositório
 
