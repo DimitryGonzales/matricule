@@ -64,22 +64,16 @@ Na raiz do repositório, use o [`.env.example`](.env.example) como referência p
 
 ### Iniciar a aplicação
 
-Em um terminal, a partir da raiz, crie uma [conta de acesso](docs/DESENVOLVIMENTO.md#autenticação-e-contas) e inicie a API.
+Na raiz do repositório, execute:
 
 ```sh
-mvn package
-java -jar target/matricule-0.1.0-SNAPSHOT.jar --spring.profiles.active=provisionamento --login=secretaria --perfil=SECRETARIA
-mvn spring-boot:run
+npm run setup
+npm run dev
 ```
 
-Em outro terminal, instale as dependências e inicie a interface.
+`npm run setup` instala as dependências do front-end e prepara o back-end com Maven. `npm run dev` executa `spring-boot:run` na raiz e inicia o Vite no diretório `frontend`. Encerre os dois serviços com Ctrl+C.
 
-```sh
-npm --prefix frontend ci
-npm --prefix frontend run dev
-```
-
-Acesse [o portal local](http://localhost:5173) e entre com a conta provisionada. Por padrão, o Vite encaminha as chamadas de `/api` ao back-end na porta 8080.
+Acesse [o portal local](http://localhost:5173), selecione **Criar uma conta** e escolha **Aluno**, **Professor** ou **Secretaria**. A secretaria também pode criar contas na aba **Contas** e [vinculá-las aos cadastros](docs/DESENVOLVIMENTO.md#autenticação-e-contas).
 
 ## Estrutura do repositório
 
@@ -96,7 +90,7 @@ O [roteiro de demonstração](docs/APRESENTACAO.md) descreve a preparação dos 
 
 ```sh
 mvn test
-npm --prefix frontend run build
+npm run build
 ```
 
 A [suíte de aceite](docs/APRESENTACAO.md#verificação-de-aceite) usa um replica set separado e roda quando a variável `MATRICULE_TEST_MONGO_URI` está definida.

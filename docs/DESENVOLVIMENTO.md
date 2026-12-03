@@ -112,7 +112,7 @@ O [fonte do diagrama](uml/casos-de-uso.dot) é versionável. Para atualizar a im
 - No fechamento, o sistema primeiro identifica as ofertas com pelo menos três matrículas efetivas. Depois, por ordem de criação da inscrição e de preferência das alternativas, pode substituir uma primeira opção cancelada por uma alternativa que já atingiu o mínimo e ainda tem vaga.
 - Cada turma tem capacidade própria de 60 matrículas. O aluno pode escolher apenas uma turma de cada disciplina e apenas entre as ofertas do currículo do seu curso. O cancelamento de uma matrícula efetiva libera uma vaga durante a janela.
 - A consolidação automática consulta períodos encerrados. A secretaria pode executá-la pela interface depois do término. Repetir a consolidação devolve o mesmo resultado.
-- As contas são criadas por um operador em terminal. A secretaria vincula as contas de aluno e professor aos cadastros acadêmicos.
+- O portal permite criar contas dos três perfis tanto no cadastro público quanto na aba **Contas** da secretaria. A secretaria vincula as contas de aluno e professor aos cadastros acadêmicos.
 - A notificação de cobrança registra as ofertas efetivas da inscrição no momento do envio da solicitação. O receptor simulado grava um recebimento por identificador. O contrato de ajustes por cancelamento e por promoção no fechamento depende da política do sistema de cobranças.
 
 ### Configuração local do MongoDB Atlas
@@ -129,7 +129,9 @@ Para usar um receptor HTTP de cobrança, defina `COBRANCA_URL` com a URL complet
 
 As contas ficam na coleção `usuarios` do MongoDB. O login é armazenado em minúsculas e indexado como único. A senha é armazenada como hash PBKDF2 com salt. O perfil da conta determina quais rotas da API o servidor autoriza.
 
-Para criar uma conta, execute o JAR a partir da raiz do repositório em um terminal interativo.
+Na tela de login, **Criar uma conta** permite escolher o perfil Aluno, Professor ou Secretaria. A aba **Contas** da secretaria permite criar contas de aluno, professor ou secretaria. A criação da conta de aluno ou professor fornece acesso ao portal. O vínculo ao curso ou às turmas depende do respectivo cadastro acadêmico.
+
+Como alternativa, execute o JAR a partir da raiz do repositório em um terminal interativo.
 
 ```sh
 mvn package
@@ -140,7 +142,7 @@ Use `ALUNO`, `PROFESSOR` ou `SECRETARIA` em `--perfil`. O programa pede uma senh
 
 O identificador da sessão é renovado após autenticar, e a sessão expira após 30 minutos de inatividade. O cookie tem o atributo `HttpOnly` e usa `SameSite=Lax`. Configure `SESSION_COOKIE_SECURE=true` em HTTPS. A interface acessa `/api` no mesmo domínio. Em desenvolvimento o proxy do Vite encaminha essas chamadas ao back-end em `http://127.0.0.1:8080`. Em uma publicação, o servidor web deve encaminhar `/api` ao Spring Boot e servir o front-end nas outras rotas.
 
-`mvn test` executa os testes de sessão, senha, CSRF e autorização com um repositório simulado. No diretório `frontend`, `npm run build` gera os arquivos estáticos em `dist/`.
+`mvn test` executa os testes de sessão, senha, CSRF e autorização com um repositório simulado. Na raiz, `npm run build` gera os arquivos estáticos em `frontend/dist/`.
 
 ## Arquitetura
 

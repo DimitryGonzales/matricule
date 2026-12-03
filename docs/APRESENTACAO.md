@@ -44,8 +44,8 @@ Execute a suíte com JDK 25. Com `MATRICULE_TEST_MONGO_URI` definida, os testes 
 
 ```sh
 MATRICULE_TEST_MONGO_URI='mongodb://127.0.0.1:27017/?replicaSet=rs0' mvn verify
-npm --prefix frontend ci
-npm --prefix frontend run build
+npm ci
+npm run build
 ```
 
 | Requisitos | Evidência na suíte |

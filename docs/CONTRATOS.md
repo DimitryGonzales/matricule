@@ -23,6 +23,15 @@ Os valores de `perfil` são `ALUNO`, `PROFESSOR` ou `SECRETARIA`. A resposta de 
 
 Enviar credenciais incompletas retorna `400` com `CREDENCIAIS_INCOMPLETAS`. Usuário desconhecido e senha incorreta retornam `401` com `CREDENCIAIS_INVALIDAS`. A ausência de sessão retorna `SESSAO_NECESSARIA`. Requisições com CSRF ausente ou inválido retornam `403` com `CSRF_INVALIDO`, e a ausência de autorização do perfil retorna `403` com `ACESSO_NEGADO`. Se o banco estiver indisponível durante o login, o servidor retorna `503` com `AUTENTICACAO_INDISPONIVEL`.
 
+## Criação de contas
+
+| Método e rota | Entrada e resposta |
+| --- | --- |
+| `POST /api/cadastro` | Recebe `{ login, senha, perfil }` e cria uma conta de aluno, professor ou secretaria conforme a seleção. O padrão é `ALUNO` quando o perfil é omitido. |
+| `POST /api/secretaria/contas` | Restrita à secretaria. Recebe `{ login, senha, perfil }` e cria uma conta com o perfil selecionado. |
+
+As rotas de escrita exigem CSRF e retornam `201` com `{ id, login, perfil }`. Um usuário já cadastrado retorna `409`.
+
 ## Aluno e professor
 
 | Método e rota | Perfil | Entrada e resposta |

@@ -14,7 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import br.edu.matricule.aplicacao.ErroAcademico;
 import tools.jackson.core.JacksonException;
 
-@RestControllerAdvice(assignableTypes = {SecretariaController.class, PortalAcademicoController.class})
+@RestControllerAdvice(assignableTypes = {SecretariaController.class, PortalAcademicoController.class, ContasController.class})
 public class ErrosAcademicos {
 
     @ExceptionHandler(ErroAcademico.class)

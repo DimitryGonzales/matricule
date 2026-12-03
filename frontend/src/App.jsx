@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { consultarSessao, encerrarSessao, ErroApi, iniciarSessao } from './sessao.js'
+import CriarConta from './CriarConta.jsx'
 import PortalAcademico from './PortalAcademico.jsx'
 
 const areas = {
@@ -45,7 +46,7 @@ function Acesso({ children }) {
   )
 }
 
-function Login({ entrar, aviso }) {
+function Login({ entrar, aviso, abrirCadastro }) {
   const [mostrarSenha, definirMostrarSenha] = useState(false)
   const [ocupado, definirOcupado] = useState(false)
   const [erro, definirErro] = useState('')
@@ -100,6 +101,7 @@ function Login({ entrar, aviso }) {
           {ocupado ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
+      <button className="botao-secundario" onClick={abrirCadastro}>Criar uma conta</button>
     </section>
   )
 }
@@ -145,6 +147,7 @@ export default function App() {
   const [falhaInicial, definirFalhaInicial] = useState('')
   const [aviso, definirAviso] = useState('')
   const [tentativa, definirTentativa] = useState(0)
+  const [cadastro, definirCadastro] = useState(() => window.location.pathname === '/cadastro')
 
   useEffect(() => {
     const controle = new AbortController()
@@ -159,7 +162,7 @@ export default function App() {
           if (Object.values(areas).some(({ caminho }) => caminho === window.location.pathname)) {
             definirAviso('Entre para acessar esta área.')
           }
-          navegar('/login')
+          if (window.location.pathname !== '/cadastro') navegar('/login')
         } else {
           definirFalhaInicial(mensagem(erro))
         }
@@ -187,6 +190,7 @@ export default function App() {
         .catch((erro) => {
           if (signal.aborted || erro.status !== 401) return
           definirSessao(null)
+          definirCadastro(false)
           definirAviso('Sua sessão expirou. Entre novamente para continuar.')
           navegar('/login')
         })
@@ -214,6 +218,7 @@ export default function App() {
       if (erro.status !== 401) throw erro
     }
     definirSessao(null)
+    definirCadastro(false)
     definirAviso('')
     navegar('/login')
   }
@@ -234,7 +239,20 @@ export default function App() {
             definirTentativa(tentativa + 1)
           }}>Tentar novamente</button>
         </div>
-      ) : <Login entrar={entrar} aviso={aviso} />}
+      ) : cadastro ? (
+        <section className="cartao-acesso">
+          <h1>Criar conta</h1>
+          <CriarConta voltar={() => { definirCadastro(false); navegar('/login') }} concluir={() => {
+            definirCadastro(false)
+            definirAviso('Conta criada. Entre com seu usuário e senha.')
+            navegar('/login')
+          }} />
+        </section>
+      ) : <Login entrar={entrar} aviso={aviso} abrirCadastro={() => {
+        definirCadastro(true)
+        definirAviso('')
+        navegar('/cadastro')
+      }} />}
     </Acesso>
   )
 }

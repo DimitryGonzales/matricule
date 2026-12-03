@@ -1,0 +1,14 @@
+{
+  "name": "matricule",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "setup": "npm ci && mvn -DskipTests package",
+    "dev": "npm run dev --workspace matricule-web",
+    "build": "npm run build --workspace matricule-web",
+    "preview": "npm run preview --workspace matricule-web"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

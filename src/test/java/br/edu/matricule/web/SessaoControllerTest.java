@@ -155,6 +155,18 @@ class SessaoControllerTest {
             .andExpect(jsonPath("$.detail").value("Não foi possível validar o acesso. Tente novamente."));
     }
 
+    @ParameterizedTest
+    @EnumSource(Perfil.class)
+    void cadastroPublicoValidaSenhaEmTodosOsPerfis(Perfil perfil) throws Exception {
+        var csrf = prepararCsrf();
+        mvc.perform(post("/api/cadastro").session(csrf.sessao()).header(csrf.cabecalho(), csrf.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("login", "marina", "senha", "curta", "perfil", perfil))))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.codigo").value("DADOS_INVALIDOS"));
+        verifyNoInteractions(usuarios);
+    }
+
     private Csrf prepararCsrf() throws Exception {
         return prepararCsrf(new MockHttpSession());
     }

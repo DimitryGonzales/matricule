@@ -64,6 +64,7 @@ class SegurancaWeb {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/sessao").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/cadastro").permitAll()
                 .requestMatchers("/api/aluno/**").hasRole("ALUNO")
                 .requestMatchers("/api/professor/**").hasRole("PROFESSOR")
                 .requestMatchers("/api/secretaria/**").hasRole("SECRETARIA")

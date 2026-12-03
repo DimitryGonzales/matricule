@@ -103,6 +103,24 @@ class AceiteAcademicoTest {
     }
 
     @Test
+    void cadastroPublicoCriaEAutenticaOsTresPerfis() throws Exception {
+        for (var perfil : Perfil.values()) {
+            var sessao = new MockHttpSession();
+            var login = "cadastro-" + id();
+            var credenciais = Map.of("login", login, "senha", SENHA);
+            var criada = enviar(sessao, HttpMethod.POST, "/api/cadastro",
+                Map.of("login", login, "senha", SENHA, "perfil", perfil.name()), 201);
+            assertEquals(perfil.name(), criada.get("perfil").asText());
+            assertNull(criada.get("senhaHash"));
+            var conta = mongo.findById(criada.get("id").asText(), Usuario.class);
+            assertNotNull(conta);
+            assertNotEquals(SENHA, conta.senhaHash());
+            assertEquals(perfil.name(), enviar(sessao, HttpMethod.POST, "/api/sessao", credenciais, 200)
+                .get("perfil").asText());
+        }
+    }
+
+    @Test
     void cadastrosPublicacaoEIsolamentoDoSemestre() throws Exception {
         var cenario = cenario(2);
         var aluno = aluno(cenario);

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CriarConta from './CriarConta.jsx'
 import { requisitarComCsrf } from './sessao.js'
 import {
   Consulta, Retorno, Seletor, SemestreResumo, Status, Tabela, dataFormatada, fuso, situacaoPeriodo, useConsulta, useOperacao,
@@ -350,7 +351,7 @@ export default function SecretariaPortal({ semestre, agora, atualizarSemestres }
   const abas = [
     ['semestres', 'Semestres'], ['curriculo', 'Currículo e ofertas'], ['periodo', 'Período de matrícula'],
     ['resultado', 'Resultado'], ['cursos', 'Cursos'], ['disciplinas', 'Disciplinas'],
-    ['professores', 'Professores'], ['alunos', 'Alunos'],
+    ['professores', 'Professores'], ['alunos', 'Alunos'], ['contas', 'Contas'],
   ]
 
   return (
@@ -359,7 +360,10 @@ export default function SecretariaPortal({ semestre, agora, atualizarSemestres }
         {abas.map(([id, rotulo]) => <button key={id} aria-pressed={pagina === id}
           onClick={() => definirPagina(id)}>{rotulo}</button>)}
       </nav>
-      {registros[pagina] ? <Cadastros key={pagina} recurso={pagina} agora={agora} atualizarSemestres={atualizarSemestres} />
+      {pagina === 'contas' ? <section className="quadro-academico">
+        <h2>Criar conta</h2>
+        <CriarConta secretaria />
+      </section> : registros[pagina] ? <Cadastros key={pagina} recurso={pagina} agora={agora} atualizarSemestres={atualizarSemestres} />
         : !semestre ? <p className="vazio-academico">Cadastre um semestre para organizar as ofertas.</p>
           : pagina === 'curriculo' ? <Curriculo key={semestre.id} semestre={semestre} agora={agora} />
             : pagina === 'periodo' ? <Periodo key={semestre.id} semestre={semestre} agora={agora} atualizar={atualizarSemestres} />
