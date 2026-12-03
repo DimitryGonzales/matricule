@@ -71,7 +71,7 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` instala as dependências do front-end e prepara o back-end com Maven. `npm run dev` executa `spring-boot:run` na raiz e inicia o Vite no diretório `frontend`. Encerre os dois serviços com Ctrl+C.
+`npm run setup` instala as dependências do front-end e prepara o back-end com Maven. `npm run dev` executa `spring-boot:run` na raiz e inicia o Vite no diretório `frontend`. Se a porta 8080 estiver ocupada, a API usa outra porta local e o Vite encaminha as solicitações para ela. Para escolher uma porta específica, forneça `SERVER_PORT` ao executar `npm run dev`. Encerre os dois serviços com Ctrl+C.
 
 Acesse [o portal local](http://localhost:5173), selecione **Criar uma conta** e escolha **Aluno**, **Professor** ou **Secretaria**. A secretaria também pode criar contas na aba **Contas** e [vinculá-las aos cadastros](docs/DESENVOLVIMENTO.md#autenticação-e-contas).
 

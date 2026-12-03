@@ -4,7 +4,7 @@
   "workspaces": ["frontend"],
   "scripts": {
     "setup": "npm ci && mvn -DskipTests package",
-    "dev": "npm run dev --workspace matricule-web",
+    "dev": "node frontend/iniciar.mjs",
     "build": "npm run build --workspace matricule-web",
     "preview": "npm run preview --workspace matricule-web"
   },
